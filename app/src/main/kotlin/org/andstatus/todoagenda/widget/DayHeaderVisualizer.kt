@@ -5,6 +5,8 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.RemoteViews
 import org.andstatus.todoagenda.R
+import org.andstatus.todoagenda.layout.CleanText
+import org.andstatus.todoagenda.layout.EventEntryLayout
 import org.andstatus.todoagenda.layout.WidgetLayout
 import org.andstatus.todoagenda.prefs.MyLocale
 import org.andstatus.todoagenda.prefs.colors.TextColorPref
@@ -20,16 +22,22 @@ class DayHeaderVisualizer(
     private val alignment: Alignment
     private val horizontalLineBelowDayHeader: Boolean
 
+    /** The Clean entry layout brings its own day header: sentence case, light, no separator line. */
+    private val isClean: Boolean
+
     init {
         alignment = Alignment.valueOf(settings.dayHeaderAlignment)
-        horizontalLineBelowDayHeader = settings.horizontalLineBelowDayHeader
+        isClean = settings.eventEntryLayout == EventEntryLayout.CLEAN
+        horizontalLineBelowDayHeader = settings.horizontalLineBelowDayHeader && !isClean
     }
 
     override fun getRemoteViews(eventEntry: WidgetEntry, position: Int): RemoteViews {
         val entry = eventEntry as DayHeader
         val rv = RemoteViews(
             context.packageName,
-            if (horizontalLineBelowDayHeader) {
+            if (isClean) {
+                WidgetLayout.DAY_HEADER_CLEAN.noShadowLayoutId
+            } else if (horizontalLineBelowDayHeader) {
                 WidgetLayout.DAY_HEADER_SEPARATOR_BELOW.shadowed(settings.colors().textShadow)
             } else {
                 WidgetLayout.DAY_HEADER_SEPARATOR_ABOVE.shadowed(settings.colors().textShadow)
@@ -45,7 +53,7 @@ class DayHeaderVisualizer(
         )
         RemoteViewsUtil.setCompact(settings, rv)
         setTitle(position, entry, rv, textColorPref)
-        setDayHeaderSeparator(position, rv, themeContext)
+        if (!isClean) setDayHeaderSeparator(position, rv, themeContext)
         return rv
     }
 
@@ -55,16 +63,27 @@ class DayHeaderVisualizer(
         rv: RemoteViews,
         textColorPref: TextColorPref,
     ) {
-        val dateString = getTitleString(entry).toString().uppercase(MyLocale.locale)
+        val dateString = getTitleString(entry).toString().let { if (isClean) it else it.uppercase(MyLocale.locale) }
         rv.setTextViewText(R.id.day_header_title, dateString)
-        RemoteViewsUtil.setTextSize(settings, rv, R.id.day_header_title, R.dimen.day_header_title)
-        RemoteViewsUtil.setTextColor(
+        RemoteViewsUtil.setTextSize(
             settings,
-            textColorPref,
             rv,
             R.id.day_header_title,
-            R.attr.dayHeaderTitle
+            if (isClean) R.dimen.day_header_title_clean else R.dimen.day_header_title,
         )
+        if (isClean) {
+            // Muted label: the configured day header colour at 55% of its alpha.
+            val color = settings.colors().getTextColor(settings.context, textColorPref, R.attr.dayHeaderTitle)
+            rv.setTextColor(R.id.day_header_title, CleanText.withAlpha(color, CLEAN_ALPHA))
+        } else {
+            RemoteViewsUtil.setTextColor(
+                settings,
+                textColorPref,
+                rv,
+                R.id.day_header_title,
+                R.attr.dayHeaderTitle
+            )
+        }
         if (settings.isCompactLayout) {
             RemoteViewsUtil.setPadding(
                 settings,
@@ -74,6 +93,16 @@ class DayHeaderVisualizer(
                 R.dimen.zero,
                 R.dimen.zero,
                 R.dimen.zero,
+            )
+        } else if (isClean) {
+            RemoteViewsUtil.setPadding(
+                settings,
+                rv,
+                R.id.day_header_title,
+                R.dimen.day_header_clean_padding_left,
+                if (position == 0) R.dimen.day_header_clean_padding_top_first else R.dimen.day_header_clean_padding_top,
+                R.dimen.day_header_padding_right,
+                R.dimen.day_header_clean_padding_bottom,
             )
         } else {
             val paddingTopId =
@@ -140,5 +169,9 @@ class DayHeaderVisualizer(
                 )
             }
         }
+    }
+
+    companion object {
+        private const val CLEAN_ALPHA = 0.55f
     }
 }

@@ -87,7 +87,7 @@ private fun gotoPosition(
     val rv =
         RemoteViews(
             settings.context.packageName,
-            WidgetRootLayout.forWidget(true, settings.widgetHeaderLayout).layoutId,
+            WidgetRootLayout.forWidget(true, settings.widgetHeaderLayout, settings.iconsBarPosition == "top").layoutId,
         )
     Log.d(TAG, "gotoPosition, Scrolling widget $widgetId to position $position")
     rv.setScrollPosition(R.id.event_list, position)

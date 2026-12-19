@@ -19,13 +19,134 @@
         android:summaryOff="@string/scrollable_layout_off_desc"
         android:title="@string/scrollable_layout_title" />
 
+    <PreferenceCategory
+        android:key="weekViewCategory"
+        app:title="@string/cat_week_view">
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="weekHoursMode"
+            android:defaultValue="auto"
+            android:entries="@array/pref_week_hours_mode_entries"
+            android:entryValues="@array/pref_week_hours_mode_values"
+            android:title="@string/pref_week_hours_mode_title"
+            android:summary="@string/pref_week_hours_mode_desc" />
+
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="weekHoursStart"
+            android:defaultValue="8"
+            android:entries="@array/pref_hour_of_day_entries"
+            android:entryValues="@array/pref_hour_of_day_values"
+            android:summary="%s"
+            android:title="@string/pref_week_hours_start_title" />
+
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="weekHoursEnd"
+            android:defaultValue="18"
+            android:entries="@array/pref_hour_of_day_entries"
+            android:entryValues="@array/pref_hour_of_day_values"
+            android:summary="%s"
+            android:title="@string/pref_week_hours_end_title" />
+
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="weekLinesStrength"
+            android:defaultValue="normal"
+            android:entries="@array/pref_week_lines_entries"
+            android:entryValues="@array/pref_week_lines_values"
+            android:title="@string/pref_week_lines_title"
+            android:summary="%s" />
+
+        <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference
+            android:key="weekShowNowLine"
+            android:defaultValue="true"
+            android:title="@string/pref_week_now_line_title" />
+
+        <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference
+            android:key="weekShowNavRow"
+            android:defaultValue="true"
+            android:title="@string/pref_week_nav_row_title"
+            android:summary="@string/pref_week_nav_row_desc" />
+
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="weekEventFill"
+            android:defaultValue="normal"
+            android:entries="@array/pref_week_fill_entries"
+            android:entryValues="@array/pref_week_fill_values"
+            android:title="@string/pref_week_fill_title"
+            android:summary="%s" />
+
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="weekMicPosition"
+            android:defaultValue="left"
+            android:entries="@array/pref_mic_position_entries"
+            android:entryValues="@array/pref_mic_position_values"
+            android:title="@string/pref_week_mic_position_title"
+            android:summary="%s" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="agendaBarCategory"
+        app:title="@string/cat_agenda_bar">
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="iconsBarPosition"
+            android:defaultValue="bottom"
+            android:entries="@array/pref_bar_position_entries"
+            android:entryValues="@array/pref_bar_position_values"
+            android:title="@string/pref_bar_position_title"
+            android:summary="%s" />
+
+        <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference
+            android:key="barShowRefresh"
+            android:defaultValue="false"
+            android:title="@string/pref_bar_refresh_title" />
+
+        <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference
+            android:key="barShowAddEvent"
+            android:defaultValue="false"
+            android:title="@string/pref_bar_add_event_title" />
+
+        <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference
+            android:key="barShowSettings"
+            android:defaultValue="false"
+            android:title="@string/pref_bar_settings_title" />
+
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="cleanLocation"
+            android:defaultValue="one"
+            android:entries="@array/pref_clean_location_entries"
+            android:entryValues="@array/pref_clean_location_values"
+            android:title="@string/pref_clean_location_title"
+            android:summary="%s" />
+
+        <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference
+            android:key="cleanShowCurrentTime"
+            android:defaultValue="false"
+            android:title="@string/pref_clean_current_time_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/cat_mic">
+        <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference
+            android:key="showMicButton"
+            android:defaultValue="true"
+            android:title="@string/pref_show_mic_title" />
+
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="micBrightness"
+            android:defaultValue="normal"
+            android:entries="@array/pref_mic_brightness_entries"
+            android:entryValues="@array/pref_mic_brightness_values"
+            android:title="@string/pref_mic_brightness_title"
+            android:summary="%s" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/widget_header">
         <org.andstatus.todoagenda.prefs.MultilineListPreference
             android:key="widgetHeaderLayout"
-            android:defaultValue="ONE_ROW"
+            android:defaultValue="ICONS_ONLY"
             android:entries="@array/pref_widget_header_layout_entries"
             android:entryValues="@array/pref_widget_header_layout_values"
-            android:summary="@string/single_line_layout"
+            android:summary="@string/icons_only_layout"
             android:title="@string/widget_header_layout" />
 
         <org.andstatus.todoagenda.prefs.dateformat.DateFormatPreference
@@ -45,7 +166,7 @@
 
         <org.andstatus.todoagenda.prefs.dateformat.DateFormatPreference
             android:key="dayHeaderDateFormat"
-            android:defaultValue="defaultWeekday:"
+            android:defaultValue="yttWeekday:"
             android:title="@string/day_header_date_format"
             android:dependency="showDayHeaders" />
 
@@ -60,7 +181,7 @@
 
         <org.andstatus.todoagenda.prefs.MultilineListPreference
             android:key="dayHeaderAlignment"
-            android:defaultValue="RIGHT"
+            android:defaultValue="LEFT"
             android:dependency="showDayHeaders"
             android:entries="@array/pref_day_header_alignment_entries"
             android:entryValues="@array/pref_day_header_alignment_values"
@@ -86,10 +207,10 @@
     <PreferenceCategory app:title="@string/event_entry">
         <org.andstatus.todoagenda.prefs.MultilineListPreference
             android:key="eventEntryLayout"
-            android:defaultValue="DEFAULT"
+            android:defaultValue="CLEAN"
             android:entries="@array/pref_event_entry_layout_entries"
             android:entryValues="@array/pref_event_entry_layout_values"
-            android:summary="@string/default_multiline_layout"
+            android:summary="@string/clean_layout"
             android:title="@string/pref_event_entry_layout_title" />
 
         <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clean day header: light, sentence-case label, no separator line. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/event_entry"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/calender_padding"
+    android:paddingRight="@dimen/calender_padding">
+
+    <LinearLayout
+        android:id="@+id/day_header_title_wrapper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/day_header_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-light"
+            android:textColor="@color/day_header_title_black"
+            android:textSize="@dimen/day_header_title_clean"
+            tools:ignore="SelectableText"
+            tools:text="Today" />
+    </LinearLayout>
+
+</LinearLayout>

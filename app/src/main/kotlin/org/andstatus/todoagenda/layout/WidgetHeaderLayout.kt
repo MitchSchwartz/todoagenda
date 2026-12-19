@@ -13,6 +13,7 @@ enum class WidgetHeaderLayout(
     ONE_ROW("ONE_ROW", R.string.single_line_layout),
     TWO_ROWS("TWO_ROWS", R.string.two_rows_layout),
     HIDDEN("HIDDEN", R.string.hidden),
+    ICONS_ONLY("ICONS_ONLY", R.string.icons_only_layout),
     ;
 
     companion object {

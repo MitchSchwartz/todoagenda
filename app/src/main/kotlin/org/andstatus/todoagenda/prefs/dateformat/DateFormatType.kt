@@ -27,6 +27,7 @@ enum class DateFormatType(val code: String, @field:StringRes val titleResourceId
     DEFAULT_WEEKDAY("defaultWeekday", R.string.date_format_default_weekday, ""),
     DEFAULT_YTT("defaultYtt", R.string.date_format_default_ytt, ""),
     DEFAULT_DAYS("defaultDays", R.string.date_format_default_days, ""),
+    YTT_WEEKDAY("yttWeekday", R.string.date_format_ytt_weekday, ""),
     ABBREVIATED("abbrev", R.string.appearance_abbreviate_dates_title, ""),
     NUMBER_OF_DAYS("days", R.string.date_format_number_of_days_to_event, "bbbb"),
     DAY_IN_MONTH("dayInMonth", R.string.date_format_day_in_month, "dd"),

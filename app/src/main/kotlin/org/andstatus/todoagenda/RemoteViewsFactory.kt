@@ -27,6 +27,7 @@ import org.andstatus.todoagenda.util.InstanceId
 import org.andstatus.todoagenda.util.MyClock
 import org.andstatus.todoagenda.util.RemoteViewsUtil
 import org.andstatus.todoagenda.util.StringUtil
+import org.andstatus.todoagenda.week.WeekWidgetRenderer
 import org.andstatus.todoagenda.widget.CurrentTimeEntry
 import org.andstatus.todoagenda.widget.CurrentTimeVisualizer
 import org.andstatus.todoagenda.widget.DayHeader
@@ -187,7 +188,11 @@ class RemoteViewsFactory(
             }
         }
         val withCurrentTime =
-            if (settings.showCurrentTimeLine && limited.isNotEmpty()) {
+            // The Clean layout shows the current-time line only if its own setting asks for it.
+            if (settings.showCurrentTimeLine &&
+                (settings.eventEntryLayout != org.andstatus.todoagenda.layout.EventEntryLayout.CLEAN || settings.cleanShowCurrentTime) &&
+                limited.isNotEmpty()
+            ) {
                 (limited + CurrentTimeEntry(settings)).sorted()
             } else {
                 limited
@@ -334,6 +339,11 @@ class RemoteViewsFactory(
         const val REQUEST_CODE_PERIODIC_ALARM = REQUEST_CODE_MIDNIGHT_ALARM + MAX_NUMBER_OF_WIDGETS
         const val PACKAGE = "org.andstatus.todoagenda"
         const val ACTION_OPEN_CALENDAR = "$PACKAGE.action.OPEN_CALENDAR"
+        const val ACTION_WEEK_PREV = "$PACKAGE.action.WEEK_PREV"
+        const val ACTION_WEEK_NEXT = "$PACKAGE.action.WEEK_NEXT"
+        const val ACTION_WEEK_TODAY = "$PACKAGE.action.WEEK_TODAY"
+        const val ACTION_OPEN_CALENDAR_DAY = "$PACKAGE.action.OPEN_CALENDAR_DAY"
+        const val EXTRA_DAY_MILLIS = "$PACKAGE.extra.DAY_MILLIS"
         const val ACTION_GOTO_TODAY = "$PACKAGE.action.GOTO_TODAY"
         const val ACTION_ADD_CALENDAR_EVENT = "$PACKAGE.action.ADD_CALENDAR_EVENT"
         const val ACTION_ADD_TASK = "$PACKAGE.action.ADD_TASK"
@@ -351,6 +361,9 @@ class RemoteViewsFactory(
             if (appWidgetManager == null) {
                 Log.d(TAG, "$widgetId updateWidget, appWidgetManager is null, context:$context")
                 return false
+            }
+            if (WeekAppWidgetProvider.isWeekWidget(context, widgetId)) {
+                return WeekWidgetRenderer.update(context, widgetId)
             }
             val settings =
                 try {
@@ -392,6 +405,7 @@ class RemoteViewsFactory(
                 WidgetRootLayout.forWidget(
                     settings.isScrollableLayout,
                     headerLayout,
+                    settings.iconsBarPosition == "top",
                 )
             val rv = RemoteViews(settings.context.packageName, layout.layoutId)
             Log.d(TAG, "${settings.widgetId} updateWidget, root layout:${layout.name}")
@@ -429,13 +443,41 @@ class RemoteViewsFactory(
                 R.id.action_bar,
                 settings.colors().getBackgroundColor(BackgroundColorPref.WIDGET_HEADER),
             )
-            configureCurrentDate(settings, rv)
+            // The icons-only header has no date text and no go-to-today button.
+            val iconsOnly = headerLayout == WidgetHeaderLayout.ICONS_ONLY
+            if (!iconsOnly) configureCurrentDate(settings, rv)
             setActionIcons(settings, rv)
-            configureGotoToday(settings, rv)
+            if (iconsOnly) {
+                rv.setViewVisibility(R.id.go_to_today, View.GONE)
+            } else {
+                configureGotoToday(settings, rv)
+            }
+            configureQuickAdd(settings, rv)
             configureAddCalendarEvent(settings, rv)
-            configureAddTask(settings, rv)
+            if (iconsOnly) {
+                rv.setViewVisibility(R.id.add_task, View.GONE)
+            } else {
+                configureAddTask(settings, rv)
+            }
             configureRefresh(settings, rv)
             configureOverflowMenu(settings, rv)
+            if (iconsOnly) {
+                // Larger buttons than the other headers: 24dp icons in 40dp touch targets.
+                // Tinted at the full widget header text colour, not dimmed like the other headers.
+                val iconColor =
+                    settings.colors().getTextColor(settings.context, TextColorPref.WIDGET_HEADER, R.attr.header)
+                for (id in listOf(R.id.add_event, R.id.refresh, R.id.overflow_menu)) {
+                    RemoteViewsUtil.setHeaderButtonSize(settings, rv, id, R.dimen.icons_only_header_button_size)
+                    RemoteViewsUtil.setAlpha(rv, id, 255)
+                    RemoteViewsUtil.setColorFilter(rv, id, iconColor)
+                }
+                // Decluttered by default: the mic is the only button. The widget refreshes itself
+                // (calendar changes, every refresh period, midnight); the others are opt-in settings.
+                // (add_event is also hidden by configureAddCalendarEvent when there is no calendar source.)
+                if (!settings.barShowAddEvent) rv.setViewVisibility(R.id.add_event, View.GONE)
+                if (!settings.barShowRefresh) rv.setViewVisibility(R.id.refresh, View.GONE)
+                if (!settings.barShowSettings) rv.setViewVisibility(R.id.overflow_menu, View.GONE)
+            }
         }
 
         private fun configureCurrentDate(
@@ -521,6 +563,27 @@ class RemoteViewsFactory(
             RemoteViewsUtil.setAlpha(rv, R.id.add_task, alpha)
             RemoteViewsUtil.setAlpha(rv, R.id.refresh, alpha)
             RemoteViewsUtil.setAlpha(rv, R.id.overflow_menu, alpha)
+        }
+
+        private fun configureQuickAdd(
+            settings: InstanceSettings,
+            rv: RemoteViews,
+        ) {
+            val color =
+                settings.colors().getTextColor(settings.context, TextColorPref.WIDGET_HEADER, R.attr.header)
+            val shading = settings.colors().getShading(TextColorPref.WIDGET_HEADER)
+            val alpha =
+                when {
+                    // The only button in the icons-only header: about 55%, so it does not out-shout the events.
+                    settings.widgetHeaderLayout == WidgetHeaderLayout.ICONS_ONLY -> org.andstatus.todoagenda.week.WeekOptions.micAlpha(settings.micBrightness)
+                    shading == Shading.DARK || shading == Shading.LIGHT -> 154
+                    else -> 255
+                }
+            // A translucent colour filter lets the white icon show through underneath, so tint opaque and fade with image alpha.
+            rv.setInt(R.id.quick_add, "setColorFilter", android.graphics.Color.rgb(android.graphics.Color.red(color), android.graphics.Color.green(color), android.graphics.Color.blue(color)))
+            rv.setInt(R.id.quick_add, "setImageAlpha", alpha)
+            rv.setViewVisibility(R.id.quick_add, if (settings.showMicButton) View.VISIBLE else View.GONE)
+            rv.setOnClickPendingIntent(R.id.quick_add, org.andstatus.todoagenda.quickadd.QuickAddActivity.pendingIntent(settings.context, settings.widgetId))
         }
 
         private fun configureAddCalendarEvent(

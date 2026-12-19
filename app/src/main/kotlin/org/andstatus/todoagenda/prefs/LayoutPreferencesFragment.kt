@@ -7,6 +7,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import org.andstatus.todoagenda.R
+import org.andstatus.todoagenda.WeekAppWidgetProvider
 import org.andstatus.todoagenda.WidgetConfigurationActivity
 import org.andstatus.todoagenda.prefs.dateformat.DateFormatDialog
 import org.andstatus.todoagenda.prefs.dateformat.DateFormatPreference
@@ -19,6 +20,10 @@ class LayoutPreferencesFragment :
         rootKey: String?,
     ) {
         addPreferencesFromResource(R.xml.preferences_layout)
+        // Week-only and agenda-only settings are shown only for the matching widget type
+        val isWeek = WeekAppWidgetProvider.isWeekWidget(requireActivity(), ApplicationPreferences.getWidgetId(requireActivity()))
+        findPreference<androidx.preference.PreferenceCategory>("weekViewCategory")?.isVisible = isWeek
+        findPreference<androidx.preference.PreferenceCategory>("agendaBarCategory")?.isVisible = !isWeek
     }
 
     override fun onResume() {

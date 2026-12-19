@@ -44,6 +44,52 @@ class CalendarEventProvider(
     context: Context,
     widgetId: Int,
 ) : EventProvider(type, context, widgetId) {
+    /** If set, events are queried for this range instead of the one from the widget's settings (the week widget). */
+    private var sourcesToQuery: List<OrderedEventSource> = emptyList()
+
+    /** Applies "show shared calendars once" to the active sources, before any instances are queried. */
+    private fun withoutSharedCopies(active: List<OrderedEventSource>): List<OrderedEventSource> {
+        if (!settings.showSharedCalendarsOnce || !settings.isLiveMode || active.size < 2) return active
+        val ids = active.joinToString(",") { it.source.id.toString() }
+        val copies =
+            myContentResolver
+                .foldAvailableSources(
+                    CalendarContract.Calendars.CONTENT_URI,
+                    COPIES_PROJECTION,
+                    ArrayList<CalendarCopy>(),
+                ) { list: ArrayList<CalendarCopy> ->
+                    { cursor: Cursor ->
+                        val id = cursor.getLong(cursor.getColumnIndexOrThrow(CalendarContract.Calendars._ID))
+                        if (active.any { it.source.id.toLong() == id }) {
+                            list.add(
+                                CalendarCopy(
+                                    id,
+                                    cursor.getStringOrNull(cursor.getColumnIndexOrThrow(CalendarContract.Calendars.OWNER_ACCOUNT)),
+                                    cursor.getStringOrNull(cursor.getColumnIndexOrThrow(CalendarContract.Calendars.ACCOUNT_NAME)),
+                                    cursor.getInt(cursor.getColumnIndexOrThrow(CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL)),
+                                ),
+                            )
+                        }
+                        list
+                    }
+                }.getOrElse(ArrayList())
+        if (copies.isEmpty()) return active
+        val keep = SharedCalendars.idsToKeep(copies, true)
+        Log.d("SharedCalendars", "$widgetId active ids:$ids, kept:$keep")
+        return active.filter { it.source.id.toLong() in keep || copies.none { c -> c.id == it.source.id.toLong() } }
+    }
+
+    var timeRangeOverride: Pair<DateTime, DateTime>? = null
+
+    override fun initialiseParameters() {
+        super.initialiseParameters()
+        sourcesToQuery = withoutSharedCopies(settings.getActiveEventSources(type))
+        timeRangeOverride?.let {
+            mStartOfTimeRange = it.first
+            mEndOfTimeRange = it.second
+        }
+    }
+
     fun queryEvents(): List<CalendarEvent> {
         initialiseParameters()
         myContentResolver.onQueryEvents()
@@ -151,7 +197,7 @@ class CalendarEventProvider(
         }
     private val calendarSelection: String
         get() {
-            val activeSources = settings.getActiveEventSources(type)
+            val activeSources = sourcesToQuery
             val stringBuilder = StringBuilder()
             stringBuilder.append(OPEN_BRACKET)
             stringBuilder.append(EVENT_SELECTION)
@@ -275,6 +321,13 @@ class CalendarEventProvider(
         get() = CalendarIntentUtil.newAddCalendarEventIntent(settings.timeZone)
 
     companion object {
+        private val COPIES_PROJECTION =
+            arrayOf(
+                CalendarContract.Calendars._ID,
+                CalendarContract.Calendars.OWNER_ACCOUNT,
+                CalendarContract.Calendars.ACCOUNT_NAME,
+                CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL,
+            )
         private val EVENT_SOURCES_PROJECTION =
             arrayOf(
                 CalendarContract.Calendars._ID,

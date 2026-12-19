@@ -5,11 +5,13 @@
         <item>@string/single_line_layout</item>
         <item>@string/two_rows_layout</item>
         <item>@string/hidden</item>
+        <item>@string/icons_only_layout</item>
     </string-array>
     <string-array name="pref_widget_header_layout_values" tools:ignore="MissingTranslation">
         <item>ONE_ROW</item>
         <item>TWO_ROWS</item>
         <item>HIDDEN</item>
+        <item>ICONS_ONLY</item>
     </string-array>
     <string-array name="pref_day_header_alignment_entries">
         <item>@string/appearance_day_header_alignment_left</item>
@@ -24,10 +26,12 @@
     <string-array name="pref_event_entry_layout_entries">
         <item>@string/default_multiline_layout</item>
         <item>@string/single_line_layout</item>
+        <item>@string/clean_layout</item>
     </string-array>
     <string-array name="pref_event_entry_layout_values" tools:ignore="MissingTranslation">
         <item>DEFAULT</item>
         <item>ONE_LINE</item>
+        <item>CLEAN</item>
     </string-array>
 
     <string-array name="pref_last_entry_entries">
@@ -344,5 +348,135 @@
         <item>tr</item>
         <item>uk</item>
         <item>vi</item>
+    </string-array>
+    <string-array name="pref_week_hours_mode_entries">
+        <item>@string/opt_automatic</item>
+        <item>@string/opt_fixed</item>
+    </string-array>
+    <string-array name="pref_week_hours_mode_values" tools:ignore="MissingTranslation">
+        <item>auto</item>
+        <item>fixed</item>
+    </string-array>
+    <string-array name="pref_hour_of_day_entries">
+        <item>@string/hour_0</item>
+        <item>@string/hour_1</item>
+        <item>@string/hour_2</item>
+        <item>@string/hour_3</item>
+        <item>@string/hour_4</item>
+        <item>@string/hour_5</item>
+        <item>@string/hour_6</item>
+        <item>@string/hour_7</item>
+        <item>@string/hour_8</item>
+        <item>@string/hour_9</item>
+        <item>@string/hour_10</item>
+        <item>@string/hour_11</item>
+        <item>@string/hour_12</item>
+        <item>@string/hour_13</item>
+        <item>@string/hour_14</item>
+        <item>@string/hour_15</item>
+        <item>@string/hour_16</item>
+        <item>@string/hour_17</item>
+        <item>@string/hour_18</item>
+        <item>@string/hour_19</item>
+        <item>@string/hour_20</item>
+        <item>@string/hour_21</item>
+        <item>@string/hour_22</item>
+        <item>@string/hour_23</item>
+        <item>@string/hour_24</item>
+    </string-array>
+    <string-array name="pref_hour_of_day_values" tools:ignore="MissingTranslation">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+        <item>16</item>
+        <item>17</item>
+        <item>18</item>
+        <item>19</item>
+        <item>20</item>
+        <item>21</item>
+        <item>22</item>
+        <item>23</item>
+        <item>24</item>
+    </string-array>
+    <string-array name="pref_week_lines_entries">
+        <item>@string/opt_off</item>
+        <item>@string/opt_faint</item>
+        <item>@string/opt_normal</item>
+        <item>@string/opt_strong</item>
+    </string-array>
+    <string-array name="pref_week_lines_values" tools:ignore="MissingTranslation">
+        <item>off</item>
+        <item>faint</item>
+        <item>normal</item>
+        <item>strong</item>
+    </string-array>
+    <string-array name="pref_week_fill_entries">
+        <item>@string/opt_light</item>
+        <item>@string/opt_normal</item>
+        <item>@string/opt_strong</item>
+    </string-array>
+    <string-array name="pref_week_fill_values" tools:ignore="MissingTranslation">
+        <item>light</item>
+        <item>normal</item>
+        <item>strong</item>
+    </string-array>
+    <string-array name="pref_mic_position_entries">
+        <item>@string/opt_left</item>
+        <item>@string/opt_right</item>
+    </string-array>
+    <string-array name="pref_mic_position_values" tools:ignore="MissingTranslation">
+        <item>left</item>
+        <item>right</item>
+    </string-array>
+    <string-array name="pref_bar_position_entries">
+        <item>@string/opt_bottom</item>
+        <item>@string/opt_top</item>
+    </string-array>
+    <string-array name="pref_bar_position_values" tools:ignore="MissingTranslation">
+        <item>bottom</item>
+        <item>top</item>
+    </string-array>
+    <string-array name="pref_clean_location_entries">
+        <item>@string/opt_one_line</item>
+        <item>@string/opt_full</item>
+    </string-array>
+    <string-array name="pref_clean_location_values" tools:ignore="MissingTranslation">
+        <item>one</item>
+        <item>full</item>
+    </string-array>
+    <string-array name="pref_mic_brightness_entries">
+        <item>@string/opt_subtle</item>
+        <item>@string/opt_normal</item>
+        <item>@string/opt_full</item>
+    </string-array>
+    <string-array name="pref_mic_brightness_values" tools:ignore="MissingTranslation">
+        <item>subtle</item>
+        <item>normal</item>
+        <item>full</item>
+    </string-array>
+    <string-array name="pref_quick_add_minutes_entries">
+        <item>@string/opt_30min</item>
+        <item>@string/opt_1h</item>
+        <item>@string/opt_90min</item>
+        <item>@string/opt_2h</item>
+    </string-array>
+    <string-array name="pref_quick_add_minutes_values" tools:ignore="MissingTranslation">
+        <item>30</item>
+        <item>60</item>
+        <item>90</item>
+        <item>120</item>
     </string-array>
 </resources>

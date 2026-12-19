@@ -29,6 +29,9 @@ enum class WidgetLayout(
         R.layout.event_entry_one_line_shadow_dark,
         R.layout.event_entry_one_line_shadow_light,
     ),
+    /** Clean layouts have no text-shadow variants: the Clean look has no shadows. */
+    EVENT_ENTRY_CLEAN(R.layout.event_entry_clean),
+    DAY_HEADER_CLEAN(R.layout.day_header_clean),
     ENTRY_LAST(R.layout.entry_last, R.layout.entry_last_shadow_dark, R.layout.entry_last_shadow_light),
 
     ;

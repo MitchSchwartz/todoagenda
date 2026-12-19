@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bar with the action icons only, right-aligned, at the bottom of the widget by default or at the top (a setting); the mic is the only visible button unless more are turned on. No date text, no go-to-today, no add-task.
+     Buttons: 24dp icon inside a 40dp touch target. go_to_today and add_task stay as hidden views
+     so the shared header code can address them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/action_bar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="end|center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/go_to_today"
+        android:layout_width="@dimen/icons_only_header_button_size"
+        android:layout_height="@dimen/icons_only_header_button_size"
+        android:contentDescription="@string/go_to_today"
+        android:src="@drawable/ic_action_today_light"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/add_task"
+        android:layout_width="@dimen/icons_only_header_button_size"
+        android:layout_height="@dimen/icons_only_header_button_size"
+        android:contentDescription="@string/add_task_desc"
+        android:src="@drawable/ic_action_add_task_light"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/quick_add"
+        android:layout_width="@dimen/icons_only_header_button_size"
+        android:layout_height="@dimen/icons_only_header_button_size"
+        android:padding="@dimen/icons_only_header_button_padding"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/quick_add_desc"
+        android:src="@drawable/ic_quick_add_mic" />
+
+    <ImageView
+        android:id="@+id/add_event"
+        android:layout_width="@dimen/icons_only_header_button_size"
+        android:layout_height="@dimen/icons_only_header_button_size"
+        android:layout_marginStart="@dimen/icons_only_header_button_gap"
+        android:padding="@dimen/icons_only_header_button_padding"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/add_event_desc"
+        android:src="@drawable/ic_action_add_event_light" />
+
+    <ImageView
+        android:id="@+id/refresh"
+        android:layout_width="@dimen/icons_only_header_button_size"
+        android:layout_height="@dimen/icons_only_header_button_size"
+        android:layout_marginStart="@dimen/icons_only_header_button_gap"
+        android:padding="@dimen/icons_only_header_button_padding"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/refresh_desc"
+        android:src="@drawable/ic_action_refresh_light" />
+
+    <ImageView
+        android:id="@+id/overflow_menu"
+        android:layout_width="@dimen/icons_only_header_button_size"
+        android:layout_height="@dimen/icons_only_header_button_size"
+        android:layout_marginStart="@dimen/icons_only_header_button_gap"
+        android:padding="@dimen/icons_only_header_button_padding"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/open_prefs_desc"
+        android:src="@drawable/ic_action_overflow_light" />
+</LinearLayout>

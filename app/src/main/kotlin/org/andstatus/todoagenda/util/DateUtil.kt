@@ -42,6 +42,17 @@ object DateUtil {
         }
     }
 
+    /** Short weekday and date in the widget's locale and time zone, e.g. "Sat, Dec 19". */
+    fun formatShortDate(
+        settings: InstanceSettings,
+        time: DateTime,
+    ): String =
+        formatDateTime(
+            settings,
+            time,
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL,
+        )
+
     private fun formatDateTime(
         settings: InstanceSettings,
         dateTime: DateTime,

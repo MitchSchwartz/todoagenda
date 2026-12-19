@@ -1,4 +1,5 @@
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <org.andstatus.todoagenda.prefs.MultilineEditTextPreference
         android:key="widgetInstanceName"
@@ -51,5 +52,22 @@
         android:key="refreshPeriodMinutes"
         android:singleLine="true"
         android:title="@string/refresh_period_minutes" />
+
+    <PreferenceCategory app:title="@string/cat_quick_add">
+        <org.andstatus.todoagenda.prefs.MultilineListPreference
+            android:key="quickAddMinutes"
+            android:defaultValue="60"
+            android:entries="@array/pref_quick_add_minutes_entries"
+            android:entryValues="@array/pref_quick_add_minutes_values"
+            android:title="@string/pref_quick_add_minutes_title"
+            android:summary="%s" />
+
+        <org.andstatus.todoagenda.prefs.MultilineCheckBoxPreference
+            android:key="quickAddBareHoursPm"
+            android:defaultValue="true"
+            android:title="@string/pref_quick_add_bare_pm_title"
+            android:summary="@string/pref_quick_add_bare_pm_desc" />
+
+    </PreferenceCategory>
 
 </PreferenceScreen>

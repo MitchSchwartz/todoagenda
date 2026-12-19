@@ -18,6 +18,7 @@ package org.andstatus.todoagenda.prefs.dateformat
 import android.content.Context
 import android.text.format.DateUtils
 import org.andstatus.todoagenda.R
+import org.andstatus.todoagenda.layout.CleanText
 import org.andstatus.todoagenda.prefs.MyLocale
 import org.andstatus.todoagenda.util.StringUtil
 import org.joda.time.DateTime
@@ -53,6 +54,15 @@ class DateFormatter(
                     )
 
                 DateFormatType.DEFAULT_DAYS -> formatDefaultWithNumberOfDaysToEvent(date)
+                DateFormatType.YTT_WEEKDAY ->
+                    CleanText.dayHeader(
+                        date,
+                        now,
+                        context!!.getString(R.string.today),
+                        context.getString(R.string.tomorrow),
+                        context.getString(R.string.yesterday),
+                    ) { formatDateTime(it, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY) }
+
                 DateFormatType.DEFAULT_YTT -> {
                     val str1 =
                         formatNumberOfDaysToEventText(

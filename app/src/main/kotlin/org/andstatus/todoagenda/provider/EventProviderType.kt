@@ -112,7 +112,8 @@ enum class EventProviderType(
         ) {
             if (initialized && !reInitialize) return
             forget()
-            for (type in entries) {
+            // This fork shows calendars only: task providers are never offered or queried.
+            for (type in entries.filter { it.isCalendar }) {
                 val provider = type.getEventProvider(context, 0)
                 provider
                     .fetchAvailableSources()

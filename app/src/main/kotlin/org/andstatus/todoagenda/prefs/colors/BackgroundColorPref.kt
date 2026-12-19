@@ -20,13 +20,13 @@ enum class BackgroundColorPref(
     ),
     PAST_EVENTS(
         "pastEventsBackgroundColor",
-        "#BF78782C".toColorInt(),
+        ColorTheme.Companion.TRANSPARENT_BLACK,
         R.string.appearance_background_color_title,
         TimeSection.PAST,
     ),
     ONGOING_EVENTS(
         "ongoingEventsBackgroundColor",
-        "#F0FFFFFF".toColorInt(),
+        ColorTheme.Companion.TRANSPARENT_BLACK,
         R.string.appearance_background_color_title,
         TimeSection.ONGOING,
     ),
@@ -38,13 +38,13 @@ enum class BackgroundColorPref(
     ),
     TODAYS_EVENTS(
         "todaysEventsBackgroundColor",
-        "#DAFFFFFF".toColorInt(),
+        ColorTheme.Companion.TRANSPARENT_BLACK,
         R.string.appearance_background_color_title,
         TimeSection.TODAY,
     ),
     FUTURE_EVENTS(
         "backgroundColor",
-        "#80000000".toColorInt(),
+        ColorTheme.Companion.TRANSPARENT_BLACK,
         R.string.appearance_background_color_title,
         TimeSection.FUTURE,
     ),

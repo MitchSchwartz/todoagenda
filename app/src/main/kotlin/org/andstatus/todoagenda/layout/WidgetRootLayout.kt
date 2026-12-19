@@ -21,12 +21,17 @@ enum class WidgetRootLayout(
     NON_SCROLLABLE_HEADER_ONE_ROW(R.layout.widget_non_scrollable),
     NON_SCROLLABLE_HEADER_TWO_ROWS(R.layout.widget_non_scrollable_two_rows),
     NON_SCROLLABLE_NO_HEADER(R.layout.widget_non_scrollable_no_header),
+    SCROLLABLE_HEADER_ICONS_ONLY(R.layout.widget_scrollable_icons_only),
+    NON_SCROLLABLE_HEADER_ICONS_ONLY(R.layout.widget_non_scrollable_icons_only),
+    SCROLLABLE_HEADER_ICONS_ONLY_TOP(R.layout.widget_scrollable_icons_only_top),
+    NON_SCROLLABLE_HEADER_ICONS_ONLY_TOP(R.layout.widget_non_scrollable_icons_only_top),
     ;
 
     companion object {
         fun forWidget(
             isScrollable: Boolean,
             headerLayout: WidgetHeaderLayout,
+            iconsBarAtTop: Boolean = false,
         ): WidgetRootLayout =
             when (headerLayout) {
                 WidgetHeaderLayout.ONE_ROW ->
@@ -37,6 +42,14 @@ enum class WidgetRootLayout(
 
                 WidgetHeaderLayout.HIDDEN ->
                     if (isScrollable) SCROLLABLE_NO_HEADER else NON_SCROLLABLE_NO_HEADER
+
+                WidgetHeaderLayout.ICONS_ONLY ->
+                    when {
+                        isScrollable && iconsBarAtTop -> SCROLLABLE_HEADER_ICONS_ONLY_TOP
+                        isScrollable -> SCROLLABLE_HEADER_ICONS_ONLY
+                        iconsBarAtTop -> NON_SCROLLABLE_HEADER_ICONS_ONLY_TOP
+                        else -> NON_SCROLLABLE_HEADER_ICONS_ONLY
+                    }
             }
     }
 }

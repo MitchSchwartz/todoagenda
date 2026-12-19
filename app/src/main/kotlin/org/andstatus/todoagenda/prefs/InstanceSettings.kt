@@ -54,7 +54,9 @@ data class InstanceSettings(
     // Layout
     val isCompactLayout: Boolean = false,
     val isScrollableLayout: Boolean = true,
-    val widgetHeaderLayout: WidgetHeaderLayout = WidgetHeaderLayout.defaultValue,
+    // New widgets in this fork start with the Clean look: icons-only header, Clean entries,
+    // left-aligned "Today"/"Tomorrow" day headers, no time-until tag or alarm icon.
+    val widgetHeaderLayout: WidgetHeaderLayout = WidgetHeaderLayout.ICONS_ONLY,
     val widgetHeaderDateFormat: DateFormatValue = PREF_WIDGET_HEADER_DATE_FORMAT_DEFAULT,
     val showDayHeaders: Boolean = true,
     val dayHeaderDateFormat: DateFormatValue = PREF_DAY_HEADER_DATE_FORMAT_DEFAULT,
@@ -62,7 +64,7 @@ data class InstanceSettings(
     val dayHeaderAlignment: String = PREF_DAY_HEADER_ALIGNMENT_DEFAULT,
     val horizontalLineBelowDayHeader: Boolean = false,
     val showDaysWithoutEvents: Boolean = false,
-    val eventEntryLayout: EventEntryLayout = EventEntryLayout.TIME_BELOW_TITLE,
+    val eventEntryLayout: EventEntryLayout = EventEntryLayout.CLEAN,
     val showEventIcon: Boolean = true,
     val entryDateFormat: DateFormatValue = PREF_ENTRY_DATE_FORMAT_DEFAULT,
     val isMultilineTitle: Boolean = PREF_MULTILINE_TITLE_DEFAULT,
@@ -70,7 +72,7 @@ data class InstanceSettings(
     val isMultilineDetails: Boolean = PREF_MULTILINE_DETAILS_DEFAULT,
     val maxLinesDetails: Int = PREF_MAXLINES_DETAILS_DEFAULT,
     val showCurrentTimeLine: Boolean = true,
-    val showTimeUntilTag: Boolean = true,
+    val showTimeUntilTag: Boolean = false,
     val lastEntryAppearance: LastEntryAppearance = LastEntryAppearance.defaultValue,
     //
     // ----------------------------------------------------------------------------------
@@ -86,13 +88,35 @@ data class InstanceSettings(
     val showLocation: Boolean = PREF_SHOW_LOCATION_DEFAULT,
     val showDescription: Boolean = PREF_SHOW_DESCRIPTION_DEFAULT,
     val fillAllDayEvents: Boolean = PREF_FILL_ALL_DAY_DEFAULT,
-    val indicateAlerts: Boolean = true,
+    val indicateAlerts: Boolean = false,
     val indicateRecurring: Boolean = false,
     //
     // ----------------------------------------------------------------------------------
     // Event filters
     val eventsEnded: EndedSomeTimeAgo = EndedSomeTimeAgo.defaultValue,
     val showPastEventsWithDefaultColor: Boolean = false,
+    /** Calendars synced through several accounts: show only the owner's copy */
+    val showSharedCalendarsOnce: Boolean = true,
+    /** Week widget only: the gear in the corner that opens this widget's settings */
+    val showWeekSettingsButton: Boolean = true,
+    val weekHoursMode: String = "auto",
+    val weekHoursStart: String = "8",
+    val weekHoursEnd: String = "18",
+    val weekLinesStrength: String = "normal",
+    val weekShowNowLine: Boolean = true,
+    val weekShowNavRow: Boolean = true,
+    val weekEventFill: String = "normal",
+    val weekMicPosition: String = "left",
+    val iconsBarPosition: String = "bottom",
+    val cleanLocation: String = "one",
+    val cleanShowCurrentTime: Boolean = false,
+    val showMicButton: Boolean = true,
+    val micBrightness: String = "normal",
+    val barShowRefresh: Boolean = false,
+    val barShowAddEvent: Boolean = false,
+    val barShowSettings: Boolean = false,
+    val quickAddMinutes: String = "60",
+    val quickAddBareHoursPm: Boolean = true,
     val eventRange: Int = PREF_EVENT_RANGE_DEFAULT.toInt(),
     val hideBasedOnKeywords: String? = "",
     val showBasedOnKeywords: String? = "",
@@ -164,10 +188,10 @@ data class InstanceSettings(
     val snapshotActiveEventSources: MutableList<OrderedEventSource> = CopyOnWriteArrayList()
     val activeEventSources: List<OrderedEventSource>
         get() =
-            (
-                activeEventSourcesIn.takeIf { it.isNotEmpty() }
-                    ?: EventProviderType.availableSources
-            ) + snapshotActiveEventSources
+            // This fork shows calendars only, so saved task sources are dropped too.
+            DefaultSources.select(activeEventSourcesIn, EventProviderType.availableSources) {
+                it.source.providerType.isCalendar
+            }.filter { it.source.providerType.isCalendar } + snapshotActiveEventSources
 
     val refreshPeriodMinutes: Int = refreshPeriodMinutesIn.takeIf { it > 0 } ?: 10
 
@@ -253,6 +277,26 @@ data class InstanceSettings(
             // Event filters
             put(PREF_EVENTS_ENDED, eventsEnded.save())
             put(PREF_SHOW_PAST_EVENTS_WITH_DEFAULT_COLOR, showPastEventsWithDefaultColor)
+            put(PREF_SHOW_SHARED_CALENDARS_ONCE, showSharedCalendarsOnce)
+            put(PREF_SHOW_WEEK_SETTINGS_BUTTON, showWeekSettingsButton)
+            put(PREF_WEEK_HOURS_MODE, weekHoursMode)
+            put(PREF_WEEK_HOURS_START, weekHoursStart)
+            put(PREF_WEEK_HOURS_END, weekHoursEnd)
+            put(PREF_WEEK_LINES_STRENGTH, weekLinesStrength)
+            put(PREF_WEEK_SHOW_NOW_LINE, weekShowNowLine)
+            put(PREF_WEEK_SHOW_NAV_ROW, weekShowNavRow)
+            put(PREF_WEEK_EVENT_FILL, weekEventFill)
+            put(PREF_WEEK_MIC_POSITION, weekMicPosition)
+            put(PREF_ICONS_BAR_POSITION, iconsBarPosition)
+            put(PREF_CLEAN_LOCATION, cleanLocation)
+            put(PREF_CLEAN_SHOW_CURRENT_TIME, cleanShowCurrentTime)
+            put(PREF_SHOW_MIC_BUTTON, showMicButton)
+            put(PREF_MIC_BRIGHTNESS, micBrightness)
+            put(PREF_BAR_SHOW_REFRESH, barShowRefresh)
+            put(PREF_BAR_SHOW_ADD_EVENT, barShowAddEvent)
+            put(PREF_BAR_SHOW_SETTINGS, barShowSettings)
+            put(PREF_QUICK_ADD_MINUTES, quickAddMinutes)
+            put(PREF_QUICK_ADD_BARE_HOURS_PM, quickAddBareHoursPm)
             put(PREF_EVENT_RANGE, eventRange)
             put(PREF_HIDE_BASED_ON_KEYWORDS, hideBasedOnKeywords)
             put(PREF_SHOW_BASED_ON_KEYWORDS, showBasedOnKeywords)
@@ -421,10 +465,10 @@ data class InstanceSettings(
         val PREF_WIDGET_HEADER_DATE_FORMAT_DEFAULT = DateFormatType.DEFAULT_WEEKDAY.defaultValue
         const val PREF_SHOW_DAY_HEADERS = "showDayHeaders"
         const val PREF_DAY_HEADER_DATE_FORMAT = "dayHeaderDateFormat"
-        val PREF_DAY_HEADER_DATE_FORMAT_DEFAULT = DateFormatType.DEFAULT_WEEKDAY.defaultValue
+        val PREF_DAY_HEADER_DATE_FORMAT_DEFAULT = DateFormatType.YTT_WEEKDAY.defaultValue
         const val PREF_SHOW_PAST_EVENTS_UNDER_ONE_HEADER = "showPastEventsUnderOneHeader"
         const val PREF_DAY_HEADER_ALIGNMENT = "dayHeaderAlignment"
-        private val PREF_DAY_HEADER_ALIGNMENT_DEFAULT = Alignment.RIGHT.name
+        private val PREF_DAY_HEADER_ALIGNMENT_DEFAULT = Alignment.LEFT.name
         const val PREF_HORIZONTAL_LINE_BELOW_DAY_HEADER = "horizontalLineBelowDayHeader"
         const val PREF_SHOW_DAYS_WITHOUT_EVENTS = "showDaysWithoutEvents"
         const val PREF_EVENT_ENTRY_LAYOUT = "eventEntryLayout"
@@ -475,6 +519,26 @@ data class InstanceSettings(
         // Event filters
         const val PREF_EVENTS_ENDED = "eventsEnded"
         const val PREF_SHOW_PAST_EVENTS_WITH_DEFAULT_COLOR = "showPastEventsWithDefaultColor"
+        const val PREF_SHOW_SHARED_CALENDARS_ONCE = "showSharedCalendarsOnce"
+        const val PREF_SHOW_WEEK_SETTINGS_BUTTON = "showWeekSettingsButton"
+        const val PREF_WEEK_HOURS_MODE = "weekHoursMode"
+        const val PREF_WEEK_HOURS_START = "weekHoursStart"
+        const val PREF_WEEK_HOURS_END = "weekHoursEnd"
+        const val PREF_WEEK_LINES_STRENGTH = "weekLinesStrength"
+        const val PREF_WEEK_SHOW_NOW_LINE = "weekShowNowLine"
+        const val PREF_WEEK_SHOW_NAV_ROW = "weekShowNavRow"
+        const val PREF_WEEK_EVENT_FILL = "weekEventFill"
+        const val PREF_WEEK_MIC_POSITION = "weekMicPosition"
+        const val PREF_ICONS_BAR_POSITION = "iconsBarPosition"
+        const val PREF_CLEAN_LOCATION = "cleanLocation"
+        const val PREF_CLEAN_SHOW_CURRENT_TIME = "cleanShowCurrentTime"
+        const val PREF_SHOW_MIC_BUTTON = "showMicButton"
+        const val PREF_MIC_BRIGHTNESS = "micBrightness"
+        const val PREF_BAR_SHOW_REFRESH = "barShowRefresh"
+        const val PREF_BAR_SHOW_ADD_EVENT = "barShowAddEvent"
+        const val PREF_BAR_SHOW_SETTINGS = "barShowSettings"
+        const val PREF_QUICK_ADD_MINUTES = "quickAddMinutes"
+        const val PREF_QUICK_ADD_BARE_HOURS_PM = "quickAddBareHoursPm"
         const val PREF_EVENT_RANGE = "eventRange"
         const val PREF_EVENT_RANGE_DEFAULT = "30"
         const val EVENT_RANGE_TODAY = 0
@@ -784,6 +848,126 @@ data class InstanceSettings(
                         } else {
                             EMPTY.showPastEventsWithDefaultColor
                         },
+                    weekHoursMode =
+                        if (json.has(PREF_WEEK_HOURS_MODE)) {
+                            json.getString(PREF_WEEK_HOURS_MODE)
+                        } else {
+                            EMPTY.weekHoursMode
+                        },
+                    weekHoursStart =
+                        if (json.has(PREF_WEEK_HOURS_START)) {
+                            json.getString(PREF_WEEK_HOURS_START)
+                        } else {
+                            EMPTY.weekHoursStart
+                        },
+                    weekHoursEnd =
+                        if (json.has(PREF_WEEK_HOURS_END)) {
+                            json.getString(PREF_WEEK_HOURS_END)
+                        } else {
+                            EMPTY.weekHoursEnd
+                        },
+                    weekLinesStrength =
+                        if (json.has(PREF_WEEK_LINES_STRENGTH)) {
+                            json.getString(PREF_WEEK_LINES_STRENGTH)
+                        } else {
+                            EMPTY.weekLinesStrength
+                        },
+                    weekShowNowLine =
+                        if (json.has(PREF_WEEK_SHOW_NOW_LINE)) {
+                            json.getBoolean(PREF_WEEK_SHOW_NOW_LINE)
+                        } else {
+                            EMPTY.weekShowNowLine
+                        },
+                    weekShowNavRow =
+                        if (json.has(PREF_WEEK_SHOW_NAV_ROW)) {
+                            json.getBoolean(PREF_WEEK_SHOW_NAV_ROW)
+                        } else {
+                            EMPTY.weekShowNavRow
+                        },
+                    weekEventFill =
+                        if (json.has(PREF_WEEK_EVENT_FILL)) {
+                            json.getString(PREF_WEEK_EVENT_FILL)
+                        } else {
+                            EMPTY.weekEventFill
+                        },
+                    weekMicPosition =
+                        if (json.has(PREF_WEEK_MIC_POSITION)) {
+                            json.getString(PREF_WEEK_MIC_POSITION)
+                        } else {
+                            EMPTY.weekMicPosition
+                        },
+                    iconsBarPosition =
+                        if (json.has(PREF_ICONS_BAR_POSITION)) {
+                            json.getString(PREF_ICONS_BAR_POSITION)
+                        } else {
+                            EMPTY.iconsBarPosition
+                        },
+                    cleanLocation =
+                        if (json.has(PREF_CLEAN_LOCATION)) {
+                            json.getString(PREF_CLEAN_LOCATION)
+                        } else {
+                            EMPTY.cleanLocation
+                        },
+                    cleanShowCurrentTime =
+                        if (json.has(PREF_CLEAN_SHOW_CURRENT_TIME)) {
+                            json.getBoolean(PREF_CLEAN_SHOW_CURRENT_TIME)
+                        } else {
+                            EMPTY.cleanShowCurrentTime
+                        },
+                    showMicButton =
+                        if (json.has(PREF_SHOW_MIC_BUTTON)) {
+                            json.getBoolean(PREF_SHOW_MIC_BUTTON)
+                        } else {
+                            EMPTY.showMicButton
+                        },
+                    micBrightness =
+                        if (json.has(PREF_MIC_BRIGHTNESS)) {
+                            json.getString(PREF_MIC_BRIGHTNESS)
+                        } else {
+                            EMPTY.micBrightness
+                        },
+                    barShowRefresh =
+                        if (json.has(PREF_BAR_SHOW_REFRESH)) {
+                            json.getBoolean(PREF_BAR_SHOW_REFRESH)
+                        } else {
+                            EMPTY.barShowRefresh
+                        },
+                    barShowAddEvent =
+                        if (json.has(PREF_BAR_SHOW_ADD_EVENT)) {
+                            json.getBoolean(PREF_BAR_SHOW_ADD_EVENT)
+                        } else {
+                            EMPTY.barShowAddEvent
+                        },
+                    barShowSettings =
+                        if (json.has(PREF_BAR_SHOW_SETTINGS)) {
+                            json.getBoolean(PREF_BAR_SHOW_SETTINGS)
+                        } else {
+                            EMPTY.barShowSettings
+                        },
+                    quickAddMinutes =
+                        if (json.has(PREF_QUICK_ADD_MINUTES)) {
+                            json.getString(PREF_QUICK_ADD_MINUTES)
+                        } else {
+                            EMPTY.quickAddMinutes
+                        },
+                    quickAddBareHoursPm =
+                        if (json.has(PREF_QUICK_ADD_BARE_HOURS_PM)) {
+                            json.getBoolean(PREF_QUICK_ADD_BARE_HOURS_PM)
+                        } else {
+                            EMPTY.quickAddBareHoursPm
+                        },
+                    showSharedCalendarsOnce =
+                        if (json.has(PREF_SHOW_SHARED_CALENDARS_ONCE)) {
+                            json.getBoolean(PREF_SHOW_SHARED_CALENDARS_ONCE)
+                        } else {
+                            EMPTY.showSharedCalendarsOnce
+                        },
+                    showWeekSettingsButton =
+                        if (json.has(PREF_SHOW_WEEK_SETTINGS_BUTTON)) {
+                            json.getBoolean(PREF_SHOW_WEEK_SETTINGS_BUTTON)
+                        } else {
+                            EMPTY.showWeekSettingsButton
+                        },
                     eventRange =
                         if (json.has(PREF_EVENT_RANGE)) {
                             json.getInt(PREF_EVENT_RANGE)
@@ -1004,7 +1188,7 @@ data class InstanceSettings(
                     showDescription = ApplicationPreferences.getShowDescription(context),
                     fillAllDayEvents = ApplicationPreferences.getFillAllDayEvents(context),
                     indicateAlerts =
-                        ApplicationPreferences.getBoolean(context, PREF_INDICATE_ALERTS, true),
+                        ApplicationPreferences.getBoolean(context, PREF_INDICATE_ALERTS, EMPTY.indicateAlerts),
                     indicateRecurring =
                         ApplicationPreferences.getBoolean(context, PREF_INDICATE_RECURRING, false),
                     //
@@ -1015,6 +1199,46 @@ data class InstanceSettings(
                         ApplicationPreferences.getShowPastEventsWithDefaultColor(
                             context,
                         ),
+                    weekHoursMode =
+                        ApplicationPreferences.getString(context, PREF_WEEK_HOURS_MODE, "auto"),
+                    weekHoursStart =
+                        ApplicationPreferences.getString(context, PREF_WEEK_HOURS_START, "8"),
+                    weekHoursEnd =
+                        ApplicationPreferences.getString(context, PREF_WEEK_HOURS_END, "18"),
+                    weekLinesStrength =
+                        ApplicationPreferences.getString(context, PREF_WEEK_LINES_STRENGTH, "normal"),
+                    weekShowNowLine =
+                        ApplicationPreferences.getBoolean(context, PREF_WEEK_SHOW_NOW_LINE, true),
+                    weekShowNavRow =
+                        ApplicationPreferences.getBoolean(context, PREF_WEEK_SHOW_NAV_ROW, true),
+                    weekEventFill =
+                        ApplicationPreferences.getString(context, PREF_WEEK_EVENT_FILL, "normal"),
+                    weekMicPosition =
+                        ApplicationPreferences.getString(context, PREF_WEEK_MIC_POSITION, "left"),
+                    iconsBarPosition =
+                        ApplicationPreferences.getString(context, PREF_ICONS_BAR_POSITION, "bottom"),
+                    cleanLocation =
+                        ApplicationPreferences.getString(context, PREF_CLEAN_LOCATION, "one"),
+                    cleanShowCurrentTime =
+                        ApplicationPreferences.getBoolean(context, PREF_CLEAN_SHOW_CURRENT_TIME, false),
+                    showMicButton =
+                        ApplicationPreferences.getBoolean(context, PREF_SHOW_MIC_BUTTON, true),
+                    micBrightness =
+                        ApplicationPreferences.getString(context, PREF_MIC_BRIGHTNESS, "normal"),
+                    barShowRefresh =
+                        ApplicationPreferences.getBoolean(context, PREF_BAR_SHOW_REFRESH, false),
+                    barShowAddEvent =
+                        ApplicationPreferences.getBoolean(context, PREF_BAR_SHOW_ADD_EVENT, false),
+                    barShowSettings =
+                        ApplicationPreferences.getBoolean(context, PREF_BAR_SHOW_SETTINGS, false),
+                    quickAddMinutes =
+                        ApplicationPreferences.getString(context, PREF_QUICK_ADD_MINUTES, "60"),
+                    quickAddBareHoursPm =
+                        ApplicationPreferences.getBoolean(context, PREF_QUICK_ADD_BARE_HOURS_PM, true),
+                    showSharedCalendarsOnce =
+                        ApplicationPreferences.getBoolean(context, PREF_SHOW_SHARED_CALENDARS_ONCE, true),
+                    showWeekSettingsButton =
+                        ApplicationPreferences.getBoolean(context, PREF_SHOW_WEEK_SETTINGS_BUTTON, true),
                     eventRange = ApplicationPreferences.getEventRange(context),
                     hideBasedOnKeywords = ApplicationPreferences.getHideBasedOnKeywords(context),
                     showBasedOnKeywords = ApplicationPreferences.getShowBasedOnKeywords(context),

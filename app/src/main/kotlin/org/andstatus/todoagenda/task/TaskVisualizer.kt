@@ -3,7 +3,9 @@ package org.andstatus.todoagenda.task
 import android.view.View
 import android.widget.RemoteViews
 import org.andstatus.todoagenda.R
+import org.andstatus.todoagenda.layout.EventEntryLayout
 import org.andstatus.todoagenda.provider.EventProvider
+import org.andstatus.todoagenda.util.RemoteViewsUtil
 import org.andstatus.todoagenda.widget.AlarmIndicatorScaled
 import org.andstatus.todoagenda.widget.EventEntryVisualizer
 import org.andstatus.todoagenda.widget.RecurringIndicatorScaled
@@ -33,6 +35,17 @@ class TaskVisualizer(
         entry: WidgetEntry,
         rv: RemoteViews,
     ) {
+        if (settings.eventEntryLayout == EventEntryLayout.CLEAN) {
+            // Clean shows every entry with the same colour bar; no check-mark icon.
+            rv.setViewVisibility(R.id.event_entry_icon, View.GONE)
+            if (settings.showEventIcon) {
+                rv.setViewVisibility(R.id.event_entry_color, View.VISIBLE)
+                RemoteViewsUtil.setBackgroundColor(rv, R.id.event_entry_color, (entry as TaskEntry).event.color)
+            } else {
+                rv.setViewVisibility(R.id.event_entry_color, View.GONE)
+            }
+            return
+        }
         if (settings.showEventIcon) {
             rv.setViewVisibility(R.id.event_entry_icon, View.VISIBLE)
             rv.setTextColor(R.id.event_entry_icon, (entry as TaskEntry).event.color)

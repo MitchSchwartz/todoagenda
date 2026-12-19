@@ -30,6 +30,7 @@ android {
     }
 
     defaultConfig {
+        applicationId = "co.opsmachine.todoagendaweek"
         versionCode = 722
         versionName = "4.15.2"
         minSdk = rootMinSdkVersion

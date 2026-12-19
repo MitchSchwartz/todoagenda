@@ -49,5 +49,24 @@ class WidgetRootLayoutTest : AnnotationSpec() {
             WidgetRootLayout.forWidget(false, WidgetHeaderLayout.HIDDEN) shouldBe
                 WidgetRootLayout.NON_SCROLLABLE_NO_HEADER
         }
+        withClue("scrollable icons-only") {
+            WidgetRootLayout.forWidget(true, WidgetHeaderLayout.ICONS_ONLY) shouldBe
+                WidgetRootLayout.SCROLLABLE_HEADER_ICONS_ONLY
+        }
+        withClue("non-scrollable icons-only") {
+            WidgetRootLayout.forWidget(false, WidgetHeaderLayout.ICONS_ONLY) shouldBe
+                WidgetRootLayout.NON_SCROLLABLE_HEADER_ICONS_ONLY
+        }
+    }
+
+    @Test
+    fun iconsBarPositionPicksTopOrBottomRootAndDefaultsToBottom() {
+        WidgetRootLayout.forWidget(true, WidgetHeaderLayout.ICONS_ONLY) shouldBe WidgetRootLayout.SCROLLABLE_HEADER_ICONS_ONLY
+        WidgetRootLayout.forWidget(true, WidgetHeaderLayout.ICONS_ONLY, iconsBarAtTop = true) shouldBe
+            WidgetRootLayout.SCROLLABLE_HEADER_ICONS_ONLY_TOP
+        WidgetRootLayout.forWidget(false, WidgetHeaderLayout.ICONS_ONLY, iconsBarAtTop = true) shouldBe
+            WidgetRootLayout.NON_SCROLLABLE_HEADER_ICONS_ONLY_TOP
+        WidgetRootLayout.forWidget(true, WidgetHeaderLayout.ONE_ROW, iconsBarAtTop = true) shouldBe
+            WidgetRootLayout.SCROLLABLE_HEADER_ONE_ROW
     }
 }

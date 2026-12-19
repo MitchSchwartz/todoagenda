@@ -126,6 +126,8 @@ class MainActivity :
         for (settings in AllSettings.getInstances(this).values) {
             val map: MutableMap<String, String> = HashMap()
             map[KEY_VISIBLE_NAME] = settings.widgetInstanceName
+            map[KEY_TYPE] =
+                getString(if (WeekAppWidgetProvider.isWeekWidget(this, settings.widgetId)) R.string.widget_type_week else R.string.widget_type_agenda)
             map[KEY_ID] = Integer.toString(settings.widgetId)
             data.add(map)
         }
@@ -135,8 +137,8 @@ class MainActivity :
                     this,
                     data,
                     R.layout.widget_list_item,
-                    arrayOf(KEY_VISIBLE_NAME),
-                    intArrayOf(R.id.widget_name),
+                    arrayOf(KEY_VISIBLE_NAME, KEY_TYPE),
+                    intArrayOf(R.id.widget_name, R.id.widget_type),
                 )
             listView.onItemClickListener =
                 OnItemClickListener { parent, view, position, id ->
@@ -183,6 +185,7 @@ class MainActivity :
 
     companion object {
         protected const val KEY_VISIBLE_NAME = "visible_name"
+        protected const val KEY_TYPE = "widget_type"
         protected const val KEY_ID = "id"
 
         fun intentToConfigure(

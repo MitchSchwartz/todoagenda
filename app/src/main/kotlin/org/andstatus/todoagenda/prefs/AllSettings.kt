@@ -7,6 +7,8 @@ import kotlinx.serialization.json.JsonObject
 import org.andstatus.todoagenda.AppWidgetProvider
 import org.andstatus.todoagenda.EnvironmentChangedReceiver
 import org.andstatus.todoagenda.R
+import org.andstatus.todoagenda.util.optString
+import org.andstatus.todoagenda.WeekAppWidgetProvider
 import org.andstatus.todoagenda.prefs.MyLocale.setLocale
 import org.andstatus.todoagenda.provider.EventProviderType
 import org.andstatus.todoagenda.provider.WidgetData
@@ -61,7 +63,7 @@ object AllSettings {
             if (instancesLoaded.get() && !reInitialize) return
             instances.clear()
             EventProviderType.initialize(appContext, reInitialize)
-            for (widgetId in AppWidgetProvider.getWidgetIds(appContext)) {
+            for (widgetId in AppWidgetProvider.getWidgetIds(appContext) + WeekAppWidgetProvider.getWidgetIds(appContext)) {
                 try {
                     val json = SettingsStorage.loadJsonFromFile(appContext, getStorageKey(widgetId))
                     val settings = InstanceSettings.fromJson(
@@ -70,6 +72,12 @@ object AllSettings {
                         widgetId,
                         json,
                     )
+                    val storedName = json.optString(InstanceSettings.PREF_WIDGET_INSTANCE_NAME)
+                    if (settings.widgetId != 0 && storedName != settings.widgetInstanceName) {
+                        // Renamed from the old default pattern: save it once
+                        instances[widgetId] = settings
+                        settings.save(TAG, "renamed from old default")
+                    }
                     if (settings.widgetId == 0) {
                         newInstance(appContext, widgetId)
                     } else {
@@ -129,26 +137,20 @@ object AllSettings {
     }
 
     fun uniqueInstanceName(context: Context?, widgetId: Int, proposedInstanceName: String?): String {
-        if (proposedInstanceName != null && proposedInstanceName.trim { it <= ' ' }.length > 0 &&
+        val appName = context!!.getText(R.string.app_name).toString()
+        // A name still in the old "Todo Agenda <number>" form is replaced by the type-aware default
+        if (proposedInstanceName != null && proposedInstanceName.trim { it <= ' ' }.isNotEmpty() &&
+            !WidgetNaming.isOldDefault(proposedInstanceName, appName) &&
             !existsInstanceName(widgetId, proposedInstanceName)
         ) {
             return proposedInstanceName
         }
-        val nameByWidgetId = defaultInstanceName(context, widgetId)
-        if (!existsInstanceName(widgetId, nameByWidgetId)) {
-            return nameByWidgetId
-        }
-        var index = 1
-        var name: String
-        do {
-            name = defaultInstanceName(context, index)
-            index = index + 1
-        } while (existsInstanceName(widgetId, name))
-        return name
-    }
-
-    private fun defaultInstanceName(context: Context?, index: Int): String {
-        return context!!.getText(R.string.app_name).toString() + " " + index
+        val prefix =
+            context.getText(
+                if (WeekAppWidgetProvider.isWeekWidget(context, widgetId)) R.string.default_name_week else R.string.default_name_agenda,
+            ).toString()
+        val others = instances.values.filter { it.widgetId != widgetId }.map { it.widgetInstanceName }.toSet()
+        return WidgetNaming.uniqueName(prefix, others)
     }
 
     private fun existsInstanceName(widgetId: Int, name: String): Boolean {

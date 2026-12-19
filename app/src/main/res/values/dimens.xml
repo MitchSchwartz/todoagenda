@@ -3,6 +3,8 @@
 
     <dimen name="zero">0dp</dimen>
     <dimen name="widget_padding">0dp</dimen>
+    <dimen name="week_nav_height">40dp</dimen>
+    <dimen name="week_axis_width">36dp</dimen>
     <dimen name="widget_header_title">14dp</dimen>
     <dimen name="widget_header_button_size">12dp</dimen>
     <dimen name="calender_padding">8dp</dimen>
@@ -25,6 +27,26 @@
     <dimen name="time_until_horizontal_padding">4dp</dimen>
     <dimen name="time_until_horizontal_margin">4dp</dimen>
     <dimen name="time_until_background_radius">8dp</dimen>
+    <!-- Clean entry layout -->
+    <dimen name="clean_entry_vertical_padding">6dp</dimen>
+    <dimen name="clean_color_bar_width">6dp</dimen>
+    <dimen name="clean_color_bar_gap">10dp</dimen>
+    <dimen name="clean_pin_size">12dp</dimen>
+    <dimen name="clean_pin_top">3dp</dimen>
+    <dimen name="day_header_title_clean">15dp</dimen>
+    <!-- Text sizes go through setTextSize, which scales them by textSizeScale and applies them as sp. -->
+    <dimen name="clean_title">18dp</dimen>
+    <dimen name="clean_time">14dp</dimen>
+    <dimen name="clean_location">13dp</dimen>
+    <!-- Bar width (6) plus gap (10), so the day header lines up with the event titles. -->
+    <dimen name="day_header_clean_padding_left">16dp</dimen>
+    <dimen name="day_header_clean_padding_top_first">6dp</dimen>
+    <dimen name="day_header_clean_padding_top">18dp</dimen>
+    <dimen name="day_header_clean_padding_bottom">4dp</dimen>
+    <!-- Icons-only header: 24dp icon in a 40dp touch target -->
+    <dimen name="icons_only_header_button_size">40dp</dimen>
+    <dimen name="icons_only_header_button_padding">8dp</dimen>
+    <dimen name="icons_only_header_button_gap">8dp</dimen>
     <!-- Default screen margins, per the Android Design guidelines. -->
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>

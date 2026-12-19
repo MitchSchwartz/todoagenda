@@ -10,6 +10,8 @@ import org.andstatus.todoagenda.prefs.AllSettings
 import org.andstatus.todoagenda.task.AbstractTaskProvider
 import org.andstatus.todoagenda.util.CalendarIntentUtil
 import org.andstatus.todoagenda.util.PermissionsUtil
+import org.andstatus.todoagenda.week.WeekOffsets
+import org.andstatus.todoagenda.week.WeekWidgetRenderer
 import org.andstatus.todoagenda.widget.WidgetEntryClick
 import org.joda.time.DateTime
 
@@ -22,13 +24,20 @@ internal fun dispatchWidgetAction(
     AllSettings.ensureLoadedFromFiles(context)
     val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
     val settings = AllSettings.loadedInstances[widgetId]
+    // The week widget needs calendar access only; task-app permissions must not turn its taps into Settings.
+    val mustRequest: () -> Boolean =
+        if (WeekAppWidgetProvider.isWeekWidget(context, widgetId)) {
+            { PermissionsUtil.mustRequestCalendarPermission(context) }
+        } else {
+            { PermissionsUtil.mustRequestPermissions(context) }
+        }
     val action =
         if (settings == null || intent.action.isNullOrBlank()) {
             RemoteViewsFactory.ACTION_REFRESH
-        } else if (PermissionsUtil.mustRequestPermissions(context)) {
+        } else if (mustRequest()) {
             // Recheck
             AllSettings.reInitialize(context)
-            if (PermissionsUtil.mustRequestPermissions(context)) RemoteViewsFactory.ACTION_CONFIGURE else intent.action
+            if (mustRequest()) RemoteViewsFactory.ACTION_CONFIGURE else intent.action
         } else {
             intent.action
         }
@@ -40,6 +49,31 @@ internal fun dispatchWidgetAction(
                 )
             startActivity(context, openCalendar, action, widgetId, "Open Calendar")
             updateWidget(context, widgetId)
+        }
+
+        RemoteViewsFactory.ACTION_WEEK_PREV,
+        RemoteViewsFactory.ACTION_WEEK_NEXT,
+        RemoteViewsFactory.ACTION_WEEK_TODAY,
+        -> {
+            when (action) {
+                RemoteViewsFactory.ACTION_WEEK_PREV -> WeekOffsets.change(widgetId, -1)
+                RemoteViewsFactory.ACTION_WEEK_NEXT -> WeekOffsets.change(widgetId, 1)
+                else -> WeekOffsets.reset(widgetId)
+            }
+            WeekWidgetRenderer.update(context, widgetId)
+        }
+
+        RemoteViewsFactory.ACTION_OPEN_CALENDAR_DAY -> {
+            val dayMillis =
+                intent.getLongExtra(RemoteViewsFactory.EXTRA_DAY_MILLIS, 0L)
+                    .takeIf { it != 0L } ?: DateTime(settings!!.timeZone).millis
+            startActivity(
+                context,
+                CalendarIntentUtil.newOpenCalendarAtDayIntent(dayMillis),
+                action,
+                widgetId,
+                "Open Calendar at day",
+            )
         }
 
         RemoteViewsFactory.ACTION_VIEW_ENTRY -> {
@@ -142,7 +176,13 @@ fun updateWidget(
     context: Context,
     widgetId: Int,
 ) {
-    val intent = Intent(context, AppWidgetProvider::class.java)
+    val provider =
+        if (WeekAppWidgetProvider.isWeekWidget(context, widgetId)) {
+            WeekAppWidgetProvider::class.java
+        } else {
+            AppWidgetProvider::class.java
+        }
+    val intent = Intent(context, provider)
     intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
     intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
     Log.d(TAG, "updateWidget:$widgetId, context:$context")
@@ -156,4 +196,12 @@ fun updateAllWidgets(context: Context) {
     intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
     Log.d(TAG, "updateAllWidgets:" + widgetIds.toList() + ", context:" + context)
     context.sendBroadcast(intent)
+    val weekIds = WeekAppWidgetProvider.getWidgetIds(context)
+    if (weekIds.isNotEmpty()) {
+        val weekIntent = Intent(context, WeekAppWidgetProvider::class.java)
+        weekIntent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+        weekIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, weekIds)
+        Log.d(TAG, "updateAllWidgets, week:" + weekIds.toList())
+        context.sendBroadcast(weekIntent)
+    }
 }

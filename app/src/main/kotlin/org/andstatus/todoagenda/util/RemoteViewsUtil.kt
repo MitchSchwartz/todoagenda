@@ -88,11 +88,19 @@ object RemoteViewsUtil {
         settings: InstanceSettings,
         rv: RemoteViews,
         viewId: Int,
+        @DimenRes sizeDimenId: Int = R.dimen.widget_header_button_size,
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val valuePixels = getDimension(settings.context, R.dimen.widget_header_button_size)
-            // density
-            val scaledValue = valuePixels * settings.widgetHeaderButtonsScale.scaleValue
+            val valuePixels = getDimension(settings.context, sizeDimenId)
+            // The default size has always been passed as pixels in a dp field (so it grows with
+            // density); other headers depend on that look. Any other size is converted to real dp.
+            val valueDp =
+                if (sizeDimenId == R.dimen.widget_header_button_size) {
+                    valuePixels
+                } else {
+                    valuePixels / (settings.context.resources.displayMetrics.density.takeIf { it > 0 } ?: 1f)
+                }
+            val scaledValue = valueDp * settings.widgetHeaderButtonsScale.scaleValue
             rv.setViewLayoutWidth(viewId, scaledValue, TypedValue.COMPLEX_UNIT_DIP)
             rv.setViewLayoutHeight(viewId, scaledValue, TypedValue.COMPLEX_UNIT_DIP)
         }
